@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurveyPro — Система соціологічних опитувань</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo { font-weight: 700; font-size: 18px; color: var(--primary); cursor: pointer; }
+    nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .nav-btn:hover, .nav-btn.active { background: #eef2ff; color: var(--primary); }
+
+    main { max-width: 1000px; margin: 32px auto; padding: 0 20px; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    h2 { font-size: 18px; margin-bottom: 12px; }
+    p.subtitle { color: var(--muted); margin-bottom: 20px; font-size: 14px; }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .stat-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .stat-label { font-size: 13px; color: var(--muted); }
+
+    .survey-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .survey-item:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .badge-active { background: #dcfce7; color: var(--success); }
+    .badge-draft { background: #fef9c3; color: var(--warning); }
+
+    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 20px; }
+    .progress-bar { background: var(--primary); height: 100%; width: 0%; transition: width 0.2s; }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+    .bar-bg { background: #e2e8f0; border-radius: 6px; height: 20px; overflow: hidden; }
+    .bar-fill { background: var(--primary); height: 100%; border-radius: 6px; transition: width 0.4s; }
+
+    .breadcrumbs { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .breadcrumbs span { color: var(--primary); cursor: pointer; }
+    .breadcrumbs span:hover { text-decoration: underline; }
+
+    .error-msg { color: var(--danger); font-size: 13px; margin-bottom: 12px; display: none; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      justify-content: center; align-items: center; padding: 20px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: white; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%; text-align: center; }
+    .auth-box { max-width: 400px; margin: 60px auto; }
+    .option-label { font-weight: 400; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header id="appHeader" style="display:none;">
+  <div class="logo" onclick="showScreen('dashboard')">SurveyPro</div>
+  <nav>
+    <button class="nav-btn active" id="nav-dashboard" onclick="showScreen('dashboard')">Мої опитування</button>
+    <button class="nav-btn" id="nav-builder" onclick="showScreen('builder')">Конструктор</button>
+    <button class="nav-btn" id="nav-poll" onclick="openSurveyToTake(0)">Проходження (Респондент)</button>
+    <button class="nav-btn" id="nav-analytics" onclick="openAnalytics(0)">Аналітика</button>
+    <button class="nav-btn" onclick="logout()">Вийти</button>
+  </nav>
+</header>
+
+<main>
+  <section id="screen-login" class="screen active">
+    <div class="card auth-box">
+      <h1>Вхід у SurveyPro</h1>
+      <p class="subtitle">Система для проведення соціологічних опитувань</p>
+      <label>Email</label>
+      <input type="email" id="loginEmail" value="researcher@example.com" />
+      <label>Пароль</label>
+      <input type="password" id="loginPass" value="123456" />
+      <button class="btn" style="width:100%;" onclick="login()">Увійти як дослідник</button>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="btn btn-outline btn-sm" onclick="openSurveyAsGuest()">Пройти опитування як гість</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-dashboard" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+      <div>
+        <h1>Панель дослідника</h1>
+        <p class="subtitle" style="margin-bottom:0;">Керування опитуваннями, збір відповідей та перегляд звітів</p>
+      </div>
+      <button class="btn" onclick="showScreen('builder')">+ Створити опитування</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Всього опитувань</div>
+        <div class="stat-val" id="statTotalSurveys">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Зібрано відповідей</div>
+        <div class="stat-val" id="statTotalResponses">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Активні</div>
+        <div class="stat-val" id="statActiveSurveys">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ваші опитування</h2>
+      <div id="surveyList"></div>
+    </div>
+  </section>
+
+  <section id="screen-builder" class="screen">
+    <div class="breadcrumbs"><span onclick="showScreen('dashboard')">Мої опитування</span> → Створення анкети</div>
+    <div class="card">
+      <h1>Конструктор опитування</h1>
+      <p class="subtitle">Додайте назву та запитання для респондентів</p>
+
+      <label>Назва опитування</label>
+      <input type="text" id="newSurveyTitle" placeholder="Наприклад: Оцінка якості міського транспорту" />
+
+      <label>Опис анкети</label>
+      <textarea id="newSurveyDesc" rows="2" placeholder="Коротко опишіть мету дослідження..."></textarea>
+
+      <div id="builderQuestions"></div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn btn-outline" onclick="addBuilderQuestion()">+ Додати запитання</button>
+        <button class="btn" onclick="publishSurvey()">Опублікувати опитування</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-poll" class="screen">
+    <div class="card" id="pollCard">
+      <div id="pollProgressText" style="font-size:13px; color:var(--muted); margin-bottom:6px;">Заповнено: 0%</div>
+      <div class="progress-wrap"><div class="progress-bar" id="pollProgressBar"></div></div>
+
+      <h1 id="pollTitle"></h1>
+      <p class="subtitle" id="pollDesc"></p>
+
+      <div id="pollQuestionsContainer"></div>
+      <div class="error-msg" id="pollError">Будь ласка, дайте відповідь на всі обов'язкові запитання (*).</div>
+
+      <button class="btn" onclick="submitPoll()">Надіслати відповіді</button>
+    </div>
+
+    <div class="card" id="pollThanks" style="display:none; text-align:center; padding:48px 24px;">
+      <h1 style="color:var(--success); margin-bottom:10px;">Дякуємо за участь!</h1>
+      <p class="subtitle">Ваші відповіді успішно перевірено та збережено.</p>
+      <button class="btn" onclick="showScreen('dashboard')">Повернутися до панелі</button>
+    </div>
+  </section>
+
+  <section id="screen-analytics" class="screen">
+    <div class="breadcrumbs"><span onclick="showScreen('dashboard')">Мої опитування</span> → <span id="analyticsCrumbTitle"></span> → Аналітика</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+      <div>
+        <h1 id="analyticsTitle">Аналітика результатів</h1>
+        <p class="subtitle" id="analyticsSubtitle" style="margin-bottom:0;"></p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="exportMockCSV()">Експорт CSV</button>
+        <button class="btn btn-sm" onclick="alert('Звіт у форматі PDF згенеровано (демо-режим).')">Експорт PDF</button>
+      </div>
+    </div>
+
+    <div class="card" id="analyticsContent"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="publishModal">
+  <div class="modal">
+    <h2 style="color:var(--success);">Опитування опубліковано!</h2>
+    <p class="subtitle" style="margin-bottom:14px;">Посилання для респондентів готове:</p>
+    <input type="text" id="shareLink" readonly style="text-align:center;" />
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-outline btn-sm" onclick="copyShareLink()">Копіювати посилання</button>
+      <button class="btn btn-sm" onclick="closeModal()">Перейти до списку</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let surveys = [
+    {
+      id: 1,
+      title: "Оцінка якості міського транспорту та інфраструктури",
+      desc: "Анонімне соціологічне опитування мешканців міста. Час заповнення — до 3 хвилин.",
+      status: "Активне",
+      responsesCount: 412,
+      questions: [
+        {
+          text: "Яким видом громадського транспорту Ви користуєтесь найчастіше?",
+          type: "radio",
+          options: ["Автобус / Маршрутка", "Тролейбус", "Трамвай", "Пішки / Власне авто"],
+          stats: [198, 102, 62, 50]
+        },
+        {
+          text: "Оцініть загальний комфорт поїздок (1–5):",
+          type: "radio",
+          options: ["1 (Дуже погано)", "2 (Погано)", "3 (Задовільно)", "4 (Добре)", "5 (Відмінно)"],
+          stats: [25, 58, 132, 148, 49]
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: "Соціальне самопочуття молоді (2026)",
+      desc: "Дослідження рівня задоволеності навчанням, роботою та дозвіллям.",
+      status: "Активне",
+      responsesCount: 185,
+      questions: [
+        {
+          text: "Який ваш основний вид зайнятості?",
+          type: "radio",
+          options: ["Навчання", "Робота", "Поєдную навчання та роботу", "Інше"],
+          stats: [80, 45, 50, 10]
+        }
+      ]
+    }
+  ];
+
+  let currentSurveyIdx = 0;
+  let builderQCount = 0;
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const navBtn = document.getElementById('nav-' + name);
+    if (navBtn) navBtn.classList.add('active');
+
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'builder' && builderQCount === 0) addBuilderQuestion();
+  }
+
+  function login() {
+    document.getElementById('appHeader').style.display = 'flex';
+    showScreen('dashboard');
+  }
+
+  function logout() {
+    document.getElementById('appHeader').style.display = 'none';
+    showScreen('login');
+  }
+
+  function openSurveyAsGuest() {
+    document.getElementById('appHeader').style.display = 'none';
+    openSurveyToTake(0);
+  }
+
+  function renderDashboard() {
+    const list = document.getElementById('surveyList');
+    let totalResp = 0;
+    let activeCount = 0;
+    list.innerHTML = '';
+
+    surveys.forEach((s, i) => {
+      totalResp += s.responsesCount;
+      if (s.status === 'Активне') activeCount++;
+
+      const div = document.createElement('div');
+      div.className = 'survey-item';
+      div.innerHTML = `
+        <div>
+          <strong>${s.title}</strong>
+          <span class="badge ${s.status === 'Активне' ? 'badge-active' : 'badge-draft'}">${s.status}</span>
+          <div style="font-size:13px; color:var(--muted); margin-top:4px;">Відповідей: ${s.responsesCount} • Запитань: ${s.questions.length}</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="openSurveyToTake(${i})">Пройти</button>
+          <button class="btn btn-outline btn-sm" onclick="openAnalytics(${i})">Аналітика</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSurvey(${i})">Видалити</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+
+    document.getElementById('statTotalSurveys').textContent = surveys.length;
+    document.getElementById('statTotalResponses').textContent = totalResp;
+    document.getElementById('statActiveSurveys').textContent = activeCount;
+  }
+
+  function deleteSurvey(idx) {
+    if (confirm('Видалити це опитування?')) {
+      surveys.splice(idx, 1);
+      renderDashboard();
+    }
+  }
+
+  function addBuilderQuestion() {
+    builderQCount++;
+    const container = document.getElementById('builderQuestions');
+    const div = document.createElement('div');
+    div.className = 'card builder-q';
+    div.style.background = '#f8fafc';
+    div.innerHTML = `
+      <label>Запитання #${builderQCount}</label>
+      <input type="text" class="bq-text" placeholder="Введіть текст запитання..." />
+      <label>Варіанти відповіді (через кому)</label>
+      <input type="text" class="bq-opts" placeholder="Так, Ні, Важко відповісти" />
+    `;
+    container.appendChild(div);
+  }
+
+  function publishSurvey() {
+    const title = document.getElementById('newSurveyTitle').value.trim();
+    const desc = document.getElementById('newSurveyDesc').value.trim() || 'Опитування створено в SurveyPro';
+    if (!title) { alert('Введіть назву опитування!'); return; }
+
+    const qEls = document.querySelectorAll('.builder-q');
+    const questions = [];
+    qEls.forEach(el => {
+      const text = el.querySelector('.bq-text').value.trim();
+      const opts = el.querySelector('.bq-opts').value.split(',').map(o => o.trim()).filter(Boolean);
+      if (text && opts.length > 0) {
+        questions.push({ text, type: 'radio', options: opts, stats: opts.map(() => 0) });
+      }
+    });
+
+    if (questions.length === 0) { alert('Додайте хоча б одне запитання з варіантами!'); return; }
+
+    const newId = Date.now();
+    surveys.unshift({ id: newId, title, desc, status: 'Активне', responsesCount: 0, questions });
+
+    document.getElementById('newSurveyTitle').value = '';
+    document.getElementById('newSurveyDesc').value = '';
+    document.getElementById('builderQuestions').innerHTML = '';
+    builderQCount = 0;
+
+    document.getElementById('shareLink').value = `https://surveypro.ua/poll/${newId}`;
+    document.getElementById('publishModal').classList.add('open');
+  }
+
+  function copyShareLink() {
+    const input = document.getElementById('shareLink');
+    input.select();
+    navigator.clipboard?.writeText(input.value);
+    alert('Посилання скопійовано!');
+  }
+
+  function closeModal() {
+    document.getElementById('publishModal').classList.remove('open');
+    showScreen('dashboard');
+  }
+
+  function openSurveyToTake(idx) {
+    currentSurveyIdx = idx;
+    const s = surveys[idx];
+    if (!s) return;
+
+    document.getElementById('pollCard').style.display = 'block';
+    document.getElementById('pollThanks').style.display = 'none';
+    document.getElementById('pollError').style.display = 'none';
+    document.getElementById('pollTitle').textContent = s.title;
+    document.getElementById('pollDesc').textContent = s.desc;
+
+    const container = document.getElementById('pollQuestionsContainer');
+    container.innerHTML = '';
+
+    s.questions.forEach((q, qi) => {
+      const qDiv = document.createElement('div');
+      qDiv.style.marginBottom = '20px';
+      qDiv.innerHTML = `<label>${qi + 1}. ${q.text} <span style="color:var(--danger)">*</span></label>`;
+      q.options.forEach((opt, oi) => {
+        qDiv.innerHTML += `
+          <label class="option-label">
+            <input type="radio" name="q_${qi}" value="${oi}" onchange="updateProgress()" />
+            ${opt}
+          </label>
+        `;
+      });
+      container.appendChild(qDiv);
+    });
+
+    updateProgress();
+    showScreen('poll');
+  }
+
+  function updateProgress() {
+    const s = surveys[currentSurveyIdx];
+    const total = s.questions.length;
+    let answered = 0;
+    s.questions.forEach((_, qi) => {
+      if (document.querySelector(`input[name="q_${qi}"]:checked`)) answered++;
+    });
+    const pct = total ? Math.round((answered / total) * 100) : 0;
+    document.getElementById('pollProgressBar').style.width = pct + '%';
+    document.getElementById('pollProgressText').textContent = `Прогрес: ${pct}% (${answered} з ${total})`;
+  }
+
+  function submitPoll() {
+    const s = surveys[currentSurveyIdx];
+    let allValid = true;
+    const chosen = [];
+
+    s.questions.forEach((_, qi) => {
+      const sel = document.querySelector(`input[name="q_${qi}"]:checked`);
+      if (!sel) allValid = false;
+      else chosen.push(parseInt(sel.value, 10));
+    });
+
+    if (!allValid) {
+      document.getElementById('pollError').style.display = 'block';
+      return;
+    }
+
+    s.responsesCount++;
+    chosen.forEach((optIdx, qi) => s.questions[qi].stats[optIdx]++);
+
+    document.getElementById('pollCard').style.display = 'none';
+    document.getElementById('pollThanks').style.display = 'block';
+  }
+
+  function openAnalytics(idx) {
+    currentSurveyIdx = idx;
+    const s = surveys[idx];
+    if (!s) return;
+
+    document.getElementById('analyticsCrumbTitle').textContent = s.title;
+    document.getElementById('analyticsTitle').textContent = s.title;
+    document.getElementById('analyticsSubtitle').textContent = `Всього зібрано відповідей: ${s.responsesCount}`;
+
+    const content = document.getElementById('analyticsContent');
+    content.innerHTML = '';
+
+    s.questions.forEach((q, qi) => {
+      const total = q.stats.reduce((a, b) => a + b, 0) || 1;
+      let html = `<h2 style="margin-top:${qi > 0 ? '24px' : '0'};">${qi + 1}. ${q.text}</h2>`;
+      q.options.forEach((opt, oi) => {
+        const count = q.stats[oi];
+        const pct = s.responsesCount === 0 ? 0 : Math.round((count / total) * 100);
+        html += `
+          <div class="bar-row">
+            <div class="bar-head"><span>${opt}</span><span><strong>${pct}%</strong> (${count})</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      });
+      content.innerHTML += html;
+    });
+
+    showScreen('analytics');
+  }
+
+  function exportMockCSV() {
+    const s = surveys[currentSurveyIdx];
+    let csv = 'Запитання,Варіант відповіді,Кількість\n';
+    s.questions.forEach(q => {
+      q.options.forEach((opt, oi) => {
+        csv += `"${q.text}","${opt}",${q.stats[oi]}\n`;
+      });
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `survey_${s.id}_report.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
